@@ -1,0 +1,11 @@
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/bin/Debug/net8.0/Library.Shared.deps.json
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/bin/Debug/net8.0/Library.Shared.dll
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/bin/Debug/net8.0/Library.Shared.pdb
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.GeneratedMSBuildEditorConfig.editorconfig
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.AssemblyInfoInputs.cache
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.AssemblyInfo.cs
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.csproj.CoreCompileInputs.cache
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.dll
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/refint/Library.Shared.dll
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/Library.Shared.pdb
+/Users/ramazan/Desktop/PreparationExam/option9/Library.Shared/obj/Debug/net8.0/ref/Library.Shared.dll

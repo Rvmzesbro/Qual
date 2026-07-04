@@ -1,0 +1,77 @@
+@page "/register"
+@using Library.Client.Services
+@using Library.Shared.DTOs.Auth
+
+@inject NavigationManager nav
+@inject AuthService service
+@inject IJSRuntime js
+
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-body">
+                
+                <h3 class="text-center mb-4">Регистрация</h3>
+                
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                <EditForm Model="model" OnValidSubmit="Register">
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <InputText class="form-control" @bind-Value="model.Username"></InputText>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <InputText class="form-control" @bind-Value="model.Password"></InputText>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Повторите пароль</label>
+                        <InputText class="form-control" @bind-Value="model.ConfirmPassword"></InputText>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+
+                    <div class="text-center mt-3">
+                        <a class="text-decoration-none" href="/">Есть аккаунт?</a>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    public RegisterRequest model = new RegisterRequest();
+    public string? error = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var isAuth = await service.IsAuth();
+
+        if (isAuth)
+        {
+            nav.NavigateTo("books");
+        }
+    }
+
+
+    private async Task Register()
+    {
+        error = await service.Register(model);
+
+        if (error is null)
+        {
+            nav.NavigateTo("/books");
+        }
+    }
+
+}

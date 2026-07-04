@@ -1,0 +1,296 @@
+@page "/books"
+@using Library.Client.Services
+@using Library.Shared.DTOs.Books
+@using Library.Shared.Enums
+
+
+@inject AuthService AuthService
+@inject BookService BookService
+@inject IJSRuntime js
+@inject NavigationManager nav
+
+
+<div class="container mt-5">
+    <div class="justify-content-between align-items-center d-flex mb-3">
+        @if (role == "Admin")
+        {
+            <button @onclick="CreateMode" class="btn btn-primary">Добавить</button>
+        }
+        <InputSelect class="form-control w-25" @bind-Value="selectedStatus">
+            <option value="">Все</option>
+            <option value="@StatusBook.Active">Акктивная</option>
+            <option value="@StatusBook.Inactive">Неактивная</option>
+        </InputSelect>
+        <button class="btn btn-primary" @onclick="Logout">Выйти</button>
+    </div>
+    
+    @if (show)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <EditForm Model="model" OnValidSubmit="Save">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <InputText class="form-control" @bind-Value="model.Name"></InputText>
+                    </div>
+                
+                    <div class="mb-3">
+                        <label class="form-label">Дата издания</label>
+                        <InputDate class="form-control" @bind-Value="model.ReleaseDate"></InputDate>
+                    </div>
+                
+                    <div class="mb-3">
+                        <label class="form-label">Статус</label>
+                        <InputSelect class="form-control" @bind-Value="model.Status">
+                            <option value="@StatusBook.Active">Активная</option>
+                            <option value="@StatusBook.Inactive">Неактивная</option>
+                        </InputSelect>
+                    </div>
+                
+                    <div class="mb-3">
+                        <label class="form-label">Тип</label>
+                        <InputSelect class="form-control" @bind-Value="model.Type">
+                            <option value="@TypeBook.Detectiv">Детектив</option>
+                            <option value="@TypeBook.Horor">Хорор</option>
+                        </InputSelect>
+                    </div>
+                
+                    <button class="btn btn-primary" type="submit">Сохранить</button>
+                    <button class="btn btn-danger" @onclick="Cancel">Отмена</button>
+                </EditForm>
+            </div>
+        </div>
+    }
+    
+    
+    @if (showDetail && selectedBook is not null)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Доп инфа</h5>
+                
+                <p><b>Название: </b>@selectedBook.Name</p>
+                <p><b>Дата издания: </b>@selectedBook.ReleaseDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+                <p><b>Стаутус: </b>@GetStatus(selectedBook.Status)</p>
+                <p><b>Тип: </b>@GetType(selectedBook.Type)</p>
+                
+                <button class="btn btn-danger" @onclick="Close">Закрыть</button>
+            </div>
+        </div>
+    }
+    
+    
+    @if (books is null)
+    {
+        <div class="alert alert-danger">
+            Loading...
+        </div>
+    }
+    else if (books.Count == 0)
+    {
+        <div class="alert alert-danger">
+            Books is not
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+            <tr>
+                <th>Название</th>
+                <th>Дата издания</th>
+                @if (role == "Admin" || role == "Manager")
+                {
+                    <th>Действия</th>
+                }
+            </tr>
+            </thead>
+            
+            <tbody>
+            @foreach (var book in Filter)
+            {
+                <tr>
+                    <td>@book.Name</td>
+                    <td>@book.ReleaseDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    @if (role == "Admin" || role == "Manager")
+                    {
+                        <td>
+                            @if (role == "Admin" || role == "Manager")
+                            {
+                                <button class="btn btn-info" @onclick="() => Details(book)">Посмотреть</button>
+                            }
+                            @if (role == "Admin")
+                            {
+                                <button class="btn btn-warning" @onclick="() => Edit(book)">Изменить</button>
+                                <button class="btn btn-danger" @onclick="() => Delete(book.Id)">Посмотреть</button>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    
+    
+</div>
+
+
+@code {
+    public CreateBookRequest model = new CreateBookRequest();
+    public List<BookDto> books;
+    public int editId;
+    public bool show;
+
+    public bool showDetail;
+    public BookDto? selectedBook;
+    public string? role;
+
+
+
+    public string GetStatus(StatusBook status)
+    {
+        return status switch
+        {
+            StatusBook.Active => "Активная",
+                StatusBook.Inactive => "Неакивная",
+                _ => status.ToString()
+        };
+    }
+
+    public string GetType(TypeBook type)
+    {
+        return type switch
+        {
+            TypeBook.Detectiv => "Детектив",
+                TypeBook.Horor => "Хорор",
+                _ => type.ToString()
+        };
+    }
+    
+
+    public string selectedStatus;
+
+    private List<BookDto> Filter
+    {
+        get
+        {
+            if (books is null)
+            {
+                return new List<BookDto>();
+            }
+            if (books.Count == 0)
+            {
+                return new List<BookDto>();
+            }
+            if (string.IsNullOrEmpty(selectedStatus))
+            {
+                return books;
+            }
+
+            return books.Where(p => p.Status.ToString() == selectedStatus).ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var isAuth = await AuthService.IsAuth();
+
+        if (!isAuth)
+        {
+            nav.NavigateTo("/");
+        }
+
+        role = await AuthService.GetRole();
+        await Load();
+
+    }
+
+    private async Task Load()
+    {
+        books = await BookService.GetAll();
+    }
+
+    public void CreateMode()
+    {
+        editId = 0;
+        model = new CreateBookRequest
+        {
+            ReleaseDate = DateTime.Now
+        };
+        show = true;
+    }
+
+    public async Task Logout()
+    {
+        await AuthService.Logout();
+        nav.NavigateTo("/");
+    }
+
+    private async Task Save()
+    {
+        if (editId == 0)
+        {
+            await BookService.CreateBook(model);
+        }
+        else
+        {
+            var update = new UpdateBookRequest()
+            {
+                Name = model.Name,
+                ReleaseDate = model.ReleaseDate,
+                Status = model.Status,
+                Type = model.Type
+            };
+
+            await BookService.UpdateBook(update, editId);
+        }
+
+        show = false;
+        await Load();
+    }
+
+    private void Cancel()
+    {
+        show = false;
+    }
+
+    private void Close()
+    {
+        selectedBook = null;
+        showDetail = false;
+    }
+
+    private void Details(BookDto book)
+    {
+        showDetail = true;
+        selectedBook = book;
+    }
+
+    private void Edit(BookDto book)
+    {
+        editId = book.Id;
+        model = new CreateBookRequest()
+        {
+            Name = book.Name,
+            ReleaseDate = book.ReleaseDate,
+            Status = book.Status,
+            Type = book.Type
+        };
+        show = true;
+    }
+
+    private async Task Delete(int bookId)
+    {
+        var confirm = await js.InvokeAsync<bool>("confirm", "Уверены?");
+
+        if (!confirm)
+        {
+            return;
+        }
+        
+        await BookService.DeleteBook(bookId);
+        await Load();
+    }
+
+}

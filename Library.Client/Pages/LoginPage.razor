@@ -1,0 +1,71 @@
+@page "/"
+@using Library.Client.Services
+@using Library.Shared.DTOs.Auth
+
+@inject AuthService service
+@inject NavigationManager nav
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-body">
+                <h3>Авторизация</h3>
+                
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+                
+                <EditForm Model="model" OnValidSubmit="Login">
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <InputText class="form-control" @bind-Value="model.Username"></InputText>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <InputText class="form-control" @bind-Value="model.Password"></InputText>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Вход</button>
+                    
+                    <div class="text-center mt-3">
+                        <a class="text-decoration-none" href="/register">Есть аккаунт?</a>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+    public LoginRequest model = new LoginRequest();
+    public string? error = null;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var isAuth = await service.IsAuth();
+
+        if (isAuth)
+        {
+            nav.NavigateTo("/books");
+            return;
+        }
+    }
+
+    private async Task Login()
+    {
+        error = await service.Login(model);
+
+        if (error is null)
+        {
+            nav.NavigateTo("/books");
+        }
+    }
+
+}
